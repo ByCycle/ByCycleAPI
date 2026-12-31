@@ -1,8 +1,7 @@
 'use strict';
 
-let querystring = require('querystring');
-let request = require('request-json');
 let extend = require('lodash').extend;
+let createJsonHttpClient = require('./json-http-client');
 
 module.exports = function (apiKey) {
   var client = apiClient(apiKey);
@@ -28,7 +27,7 @@ module.exports = function (apiKey) {
 };
 
 function apiClient(apiKey) {
-  let client = request.createClient('http://api.visitbritain.com/');
+  let client = createJsonHttpClient('https://api.visitbritain.com/');
   let requiredQueryParams = { lang: 'en', t: apiKey };
 
   return {
@@ -51,20 +50,13 @@ function apiClient(apiKey) {
       });
     },
     single: function (path, queryObj) {
-      return new Promise(function (resolve, reject) {
-        let query = querystring.stringify(extend({}, requiredQueryParams, queryObj));
+      let query = extend({}, requiredQueryParams, queryObj);
 
-        client.get(`${path}?${query}`, function (err, res, body) {
-          if (err) {
-            reject(err);
-            return;
-          }
-
-          resolve({
-            statusCode: res.statusCode,
-            body: body.data
-          });
-        });
+      return client.get(path, query).then(function (response) {
+        return {
+          statusCode: response.statusCode,
+          body: response.body ? response.body.data : null
+        };
       });
     }
   };

@@ -1,15 +1,15 @@
 'use strict';
 
-let request = require('request-json');
 let moment = require('moment');
 let _ = require('lodash');
+let createJsonHttpClient = require('./json-http-client');
 
 let sortBy = _.sortBy;
 let extend = _.extend;
 
 /* eslint-disable camelcase */
 module.exports = function (appID, appKey) {
-  let client = request.createClient('http://api.traveltimeapp.com');
+  let client = createJsonHttpClient('https://api.traveltimeapp.com/');
   let requiredParams = {
     app_id: appID,
     app_key: appKey
@@ -32,19 +32,16 @@ function getRoute(client, requiredParams, origin, maxTime, destinations) {
   });
 
   return new Promise(function (resolve, reject) {
-    client.post('v3/routes', data, function (err, res, body) {
-      if (err) {
-        reject(err);
-        return;
-      }
-
-      if (res.statusCode !== 200) {
+    client.post('v3/routes', data)
+    .then(function (response) {
+      if (response.statusCode !== 200) {
         resolve({
-          statusCode: res.statusCode
+          statusCode: response.statusCode
         });
         return;
       }
 
+      let body = response.body;
       if (body.code) {
         reject(new Error('travel time api error response, code: ' + body.code));
         return;
@@ -63,6 +60,7 @@ function getRoute(client, requiredParams, origin, maxTime, destinations) {
         statusCode: 200,
         routes: routes
       });
-    });
+    })
+    .catch(reject);
   });
 }
