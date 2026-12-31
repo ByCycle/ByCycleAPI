@@ -13,21 +13,19 @@
     "lodash": "^4.18.1",
     "moment": "^2.31.0",
     "morgan": "^1.12.1",
-    "request-json": "^0.6.5",
     "winston": "^3.3.3"
   },
-  "devDependencies": {
-    "gulp": "^5.0.0",
-    "gulp-eslint": "^6.0.0",
-    "gulp-livereload": "^4.0.2",
-    "gulp-load-plugins": "^2.0.5",
-    "gulp-util": "^3.0.4"
-  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "DEBUG=visitbritain-hack:* gulp dev",
+    "test": "node --test test/*.test.js",
+    "dev": "node dev/index.js",
     "start": "node dev/index.js"
   },
   "license": "",
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "overrides": {
+    "qs": "6.17.2"
+  }
 }
